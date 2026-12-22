@@ -6,68 +6,81 @@
   <title>Sorteio – Bingo Família Lima</title>
   <link rel="stylesheet" href="css/style.css">
   <style>
-    :root { --roxo1: #2a0f55; --roxo2: #5b2a9a; --caixa: rgba(25, 8, 55, .55); --azul: #2b3a8f; --vinho: #6e2238; }
+    :root { --roxo1: #2a0f55; --roxo2: #5b2a9a; --caixa: rgba(25, 8, 55, .55); --azul: #2b3a8f; --vinho: #6e2238;
+      --gap: clamp(8px, 1.4vh, 20px); }
     body {
       background: radial-gradient(ellipse at 50% 30%, #7a3cc0 0%, var(--roxo2) 35%, var(--roxo1) 100%) fixed;
-      overflow-x: hidden;
+      overflow: hidden;
     }
-    .tela { min-height: 100vh; display: flex; flex-direction: column; padding: 14px 20px; gap: 14px; }
+    /* A tela inteira cabe na janela: cabeçalho, área principal (o que sobra) e botões */
+    .tela { height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr);
+      padding: var(--gap) clamp(10px, 1.4vw, 28px); gap: var(--gap); }
 
     /* Cabeçalho */
-    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-    .marca { display: flex; align-items: center; gap: 18px; }
-    .marca .bingo { font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 900; letter-spacing: .08em; line-height: 1; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .marca { display: flex; align-items: center; gap: clamp(10px, 1.2vw, 22px); flex: none; }
+    .marca .bingo { font-size: clamp(1.5rem, min(4vw, 6.5vh), 3.6rem); font-weight: 900; letter-spacing: .08em; line-height: 1; }
     .marca .bingo span:nth-child(1) { color: var(--B); } .marca .bingo span:nth-child(2) { color: var(--I); }
     .marca .bingo span:nth-child(3) { color: var(--N); } .marca .bingo span:nth-child(4) { color: var(--G); }
     .marca .bingo span:nth-child(5) { color: var(--O); }
-    .marca .familia { background: #fff; color: #2a0f55; border-radius: 12px; padding: 8px 18px; text-align: center; line-height: 1.1; }
-    .marca .familia small { display: block; letter-spacing: .35em; font-size: .8rem; font-weight: 600; }
-    .marca .familia b { font-size: clamp(1.2rem, 2.4vw, 1.8rem); letter-spacing: .06em; }
-    .entrar { display: flex; align-items: center; gap: 12px; text-align: right; cursor: pointer; }
-    .entrar .t1 { color: #d9c8f5; font-size: 1.05rem; }
-    .entrar .t2 { font-weight: 800; font-size: clamp(.9rem, 1.6vw, 1.3rem); max-width: 42vw;
+    .marca .familia { background: #fff; color: #2a0f55; border-radius: 12px; padding: clamp(4px, .8vh, 10px) clamp(10px, 1.2vw, 22px);
+      text-align: center; line-height: 1.1; }
+    .marca .familia small { display: block; letter-spacing: .35em; font-size: clamp(.55rem, 1.2vh, .9rem); font-weight: 600; }
+    .marca .familia b { font-size: clamp(.95rem, min(2.4vw, 3.6vh), 2.2rem); letter-spacing: .06em; }
+    .entrar { display: flex; align-items: center; gap: 12px; text-align: right; cursor: pointer; min-width: 0; }
+    .entrar > div:first-child { min-width: 0; }
+    .entrar .t1 { color: #d9c8f5; font-size: clamp(.75rem, 1.8vh, 1.2rem); }
+    .entrar .t2 { font-weight: 800; font-size: clamp(.75rem, min(1.6vw, 2.3vh), 1.5rem); max-width: 45vw;
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: right; }
-    .entrar .qr-mini { background: #fff; padding: 5px; border-radius: 8px; width: 86px; height: 86px; }
+    .entrar .qr-mini { background: #fff; padding: 4px; border-radius: 8px; width: clamp(54px, 9vh, 120px); aspect-ratio: 1; flex: none; }
     .entrar .qr-mini img, .entrar .qr-mini canvas { width: 100% !important; height: auto !important; display: block; }
 
-    /* Área principal */
-    main { flex: 1; display: grid; gap: 18px; grid-template-columns: 1fr 1.15fr 1fr; align-items: stretch; }
-    @media (max-width: 1100px) { main { grid-template-columns: 1fr 1fr; } .quadro { grid-column: 1 / -1; } }
-    @media (max-width: 720px) { main { grid-template-columns: 1fr; } }
-    .caixa { background: var(--caixa); border-radius: 18px; padding: 16px; }
+    /* Área principal: três colunas que dividem o espaço que sobrar */
+    main { min-height: 0; display: grid; gap: var(--gap); grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr); }
+    main > * { min-height: 0; min-width: 0; }
+    .caixa { background: var(--caixa); border-radius: 18px; padding: clamp(10px, 1.8vh, 22px); }
 
-    .globo-area { display: flex; align-items: center; justify-content: center; min-height: 340px; }
-    #globo { width: 100%; max-width: 520px; display: block; }
+    .globo-area { display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    #globo { display: block; }
 
-    .centro { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; }
-    .centro h2 { color: var(--destaque); font-size: clamp(1.4rem, 2.6vw, 2.2rem); margin: 0; }
-    .centro .qr-grande { background: #fff; padding: 16px; border-radius: 18px; width: min(330px, 80%); }
+    .centro { display: flex; flex-direction: column; overflow: hidden; }
+    #vista-qr, #vista-bola { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; gap: clamp(4px, 1.3vh, 16px); }
+    .centro h2 { color: var(--destaque); font-size: clamp(1.05rem, min(2.4vw, 4.2vh), 2.8rem); margin: 0; }
+    .centro .qr-grande { background: #fff; padding: clamp(8px, 1.5vh, 20px); border-radius: 18px; width: min(88%, 46vh); flex: none; }
     .centro .qr-grande img, .centro .qr-grande canvas { width: 100% !important; height: auto !important; display: block; }
-    .centro .link { font-weight: 800; font-size: clamp(1rem, 1.8vw, 1.5rem); word-break: break-all; }
-    .rotulo { color: #d9c8f5; letter-spacing: .3em; font-weight: 700; font-size: .9rem; text-transform: uppercase; }
+    .centro .link { font-weight: 800; font-size: clamp(.8rem, min(1.6vw, 2.5vh), 1.7rem); word-break: break-all; }
+    .centro .dica { color: #d9c8f5; font-size: clamp(.75rem, 1.8vh, 1.2rem); margin: 0; }
+    .rotulo { color: #d9c8f5; letter-spacing: .3em; font-weight: 700; font-size: clamp(.65rem, 1.5vh, 1.05rem); text-transform: uppercase; }
 
     .bola-grande {
-      width: min(300px, 62vw); aspect-ratio: 1; border-radius: 50%;
+      width: min(78%, 34vh); aspect-ratio: 1; border-radius: 50%; flex: none;
       display: grid; place-items: center;
       background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.9) 0 6%, var(--cor, #888) 38%, color-mix(in srgb, var(--cor, #888) 55%, #000) 100%);
       box-shadow: 0 18px 50px rgba(0,0,0,.45);
+      container-type: inline-size;
     }
     .bola-grande .miolo { width: 64%; aspect-ratio: 1; background: #fff; border-radius: 50%; color: #1a1a1a;
       display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
-    .bola-grande .l { font-size: clamp(1.6rem, 3.5vw, 2.6rem); font-weight: 900; }
-    .bola-grande .n { font-size: clamp(3.5rem, 8vw, 6.2rem); font-weight: 900; }
+    .bola-grande .l { font-size: 13cqw; font-weight: 900; }
+    .bola-grande .n { font-size: 30cqw; font-weight: 900; }
     .bola-grande.entra { animation: entra .7s cubic-bezier(.2, 1.4, .4, 1); }
     @keyframes entra { from { transform: translateY(-60px) scale(.2) rotate(-180deg); opacity: 0; } to { transform: none; opacity: 1; } }
-    .anteriores { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; min-height: 56px; }
-    .mini { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
-      font-weight: 900; color: #1a1a1a; font-size: 1.15rem; box-shadow: inset 0 0 0 7px var(--cor); background: #fff; }
+    .anteriores { display: flex; gap: clamp(5px, 1vh, 12px); justify-content: center; flex-wrap: wrap; flex: none; }
+    .mini { width: clamp(30px, 5.8vh, 70px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+      font-weight: 900; color: #1a1a1a; font-size: clamp(.75rem, 2.1vh, 1.5rem);
+      box-shadow: inset 0 0 0 clamp(4px, .8vh, 9px) var(--cor); background: #fff; }
 
-    /* Quadro de bolas sorteadas */
-    .quadro h3 { text-align: center; margin: 0 0 12px; }
-    .grade { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-    .grade .cab { text-align: center; font-weight: 900; font-size: 1.5rem; border-radius: 8px; padding: 4px 0; color: #fff; }
+    /* Painel da direita: jogadores (antes do jogo) ou quadro de bolas */
+    .quadro { display: flex; flex-direction: column; overflow: hidden; }
+    .quadro h3 { text-align: center; margin: 0 0 clamp(6px, 1.2vh, 14px); flex: none; }
+    #vista-grade, #vista-jogadores { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .grade { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: auto repeat(15, minmax(0, 1fr)); gap: clamp(2px, .5vh, 7px); }
+    .grade .cab { text-align: center; font-weight: 900; font-size: clamp(.95rem, 3vh, 2.2rem); border-radius: 8px; padding: .2em 0; color: #fff; line-height: 1.1; }
     .grade .cab.N { color: #1a1a1a; }
-    .grade .num { text-align: center; font-weight: 800; font-size: clamp(.95rem, 1.4vw, 1.3rem); padding: 4px 0;
+    .grade .num { display: grid; place-items: center; font-weight: 800; font-size: clamp(.65rem, 2.3vh, 1.7rem);
       border-radius: 7px; background: rgba(255,255,255,.07); color: rgba(255,255,255,.35); transition: transform .3s; }
     .grade .num.saiu { color: #1a1a1a; }
     .grade .num.saiu.cor-B { background: var(--B); } .grade .num.saiu.cor-I { background: var(--I); }
@@ -75,38 +88,57 @@
     .grade .num.saiu.cor-O { background: var(--O); }
     .grade .num.ultima { outline: 3px solid #fff; transform: scale(1.08); }
 
+    .nomes { flex: 1; min-height: 0; overflow: auto; display: flex; flex-wrap: wrap; align-content: flex-start;
+      justify-content: center; gap: clamp(5px, 1vh, 12px); --fs: 3vh; }
+    .chip { background: rgba(255,255,255,.13); border-radius: 999px; padding: .35em .9em; font-weight: 800;
+      font-size: clamp(.75rem, var(--fs), 2.4rem); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+    .chip.novo { animation: chega 1.2s ease-out; }
+    @keyframes chega { 0% { transform: scale(.2); opacity: 0; background: var(--destaque); color: #1a1a1a; }
+      30% { transform: scale(1.15); opacity: 1; background: var(--destaque); color: #1a1a1a; } 100% { transform: none; } }
+    .aguardando { margin: auto; text-align: center; color: #d9c8f5; font-size: clamp(.9rem, 2.4vh, 1.6rem); line-height: 1.5; }
+
     /* Barra de botões */
-    footer { display: flex; gap: 12px; flex-wrap: wrap; align-items: stretch; }
+    footer { display: flex; gap: clamp(5px, .7vw, 12px); align-items: stretch; }
     footer button, footer select {
       background: var(--azul); color: #fff; border: 0; border-radius: 12px; font: inherit; font-weight: 800;
-      font-size: 1.05rem; padding: 12px 18px; cursor: pointer; min-height: 64px;
+      font-size: clamp(.72rem, min(1vw, 1.9vh), 1.25rem); padding: clamp(4px, 1vh, 14px) clamp(8px, 1vw, 22px);
+      cursor: pointer; min-height: clamp(38px, 6.5vh, 80px); white-space: nowrap;
     }
-    footer .sortear { background: var(--destaque); color: #1a1a1a; font-size: 1.6rem; padding: 10px 40px; min-width: 240px; }
-    footer .sortear small { display: block; font-size: .9rem; font-weight: 700; }
+    footer .sortear { background: var(--destaque); color: #1a1a1a; font-size: clamp(1rem, min(1.9vw, 3.2vh), 2.1rem);
+      padding: 0 clamp(14px, 2.4vw, 48px); min-width: clamp(130px, 14vw, 300px); line-height: 1.1; }
+    footer .sortear small { display: block; font-size: .5em; font-weight: 700; }
     footer .perigo { background: var(--vinho); }
     footer .ativo { background: var(--ok); color: #1a1a1a; }
     footer .espaco { flex: 1; }
+    @media (max-width: 1150px) { footer { flex-wrap: wrap; } footer .espaco { display: none; } }
 
-    /* Janelas */
-    .modal { position: fixed; inset: 0; background: rgba(15, 5, 35, .92); display: none; z-index: 20;
-      align-items: center; justify-content: center; padding: 16px; }
-    .modal.aberto { display: flex; }
-    .modal .janela { background: #24104a; border-radius: 18px; padding: 22px; max-width: 640px; width: 100%; max-height: 92vh; overflow: auto; }
-    .modal .fechar { float: right; background: transparent; font-size: 1.5rem; padding: 0 6px; }
-    #cartela-conf { max-width: 300px; margin: 14px 0; }
-    #cartela-conf .cel { cursor: default; font-size: 1.2rem; }
-    #cartela-conf .cab.cor-N { color: #111; }
-    .lista-jog { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 4px; }
-    .lista-jog button { padding: 6px 10px; font-size: .9rem; background: #3a2370; }
-
-    .jogadores { font-weight: 700; color: #d9c8f5; }
-    .jogadores.offline { color: #ffb0b0; }
+    /* Telas em pé ou estreitas (tablet, celular): blocos empilhados, com rolagem */
+    @media (orientation: portrait), (max-width: 860px) {
+      body { overflow: auto; }
+      .tela { height: auto; min-height: 100dvh; grid-template-rows: auto auto auto; }
+      header { flex-wrap: wrap; }
+      main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto; }
+      .globo-area { height: min(42vh, 50vw); }
+      .centro { min-height: min(42vh, 50vw); }
+      .quadro { grid-column: 1 / -1; height: min(70vh, 120vw); }
+      .bola-grande { width: min(70%, 26vh); }
+      .centro .qr-grande { width: min(80%, 30vh); }
+    }
+    @media (max-width: 560px) {
+      main { grid-template-columns: minmax(0, 1fr); }
+      .globo-area { height: 70vw; }
+      .centro { min-height: 0; }
+      .bola-grande { width: 55vw; }
+      .centro .qr-grande { width: 65vw; }
+      .entrar .t2 { max-width: 60vw; }
+    }
 
     /* Ganhadores */
-    .ganhadores { width: 100%; max-width: 460px; margin-top: 10px; text-align: left; }
-    .ganhadores ol { list-style: none; margin: 6px 0 0; padding: 0; max-height: 190px; overflow: auto; }
-    .ganhadores li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 12px; border-radius: 10px;
-      background: rgba(255,255,255,.07); margin-bottom: 5px; font-size: 1.05rem; }
+    .ganhadores { width: 100%; max-width: 520px; text-align: left; flex: 1 1 0; min-height: clamp(60px, 14vh, 220px);
+      display: flex; flex-direction: column; }
+    .ganhadores ol { list-style: none; margin: 6px 0 0; padding: 0; overflow: auto; flex: 1; min-height: 0; }
+    .ganhadores li { display: flex; justify-content: space-between; gap: 10px; padding: .45em 12px; border-radius: 10px;
+      background: rgba(255,255,255,.07); margin-bottom: 5px; font-size: clamp(.75rem, 1.9vh, 1.3rem); }
     .ganhadores li b { color: var(--destaque); }
     .ganhadores li span { color: #d9c8f5; white-space: nowrap; }
 
@@ -148,14 +180,14 @@
       <div class="caixa centro" id="centro">
         <div id="vista-qr">
           <h2>Pegue sua cartela no celular!</h2>
-          <div style="display:flex;justify-content:center;margin:14px 0"><div class="qr-grande" id="qr-grande"></div></div>
+          <div class="qr-grande" id="qr-grande"></div>
           <div class="link" id="link-grande"></div>
-          <p class="suave" style="color:#d9c8f5">Cada celular recebe uma cartela diferente</p>
+          <p class="dica">Cada celular recebe uma cartela diferente</p>
         </div>
         <div id="vista-bola" hidden>
           <div class="rotulo" id="rotulo-bola">Última bola</div>
-          <div style="display:flex;justify-content:center;margin:12px 0"><div class="bola-grande" id="bola-grande"><div class="miolo"><span class="l" id="bola-l"></span><span class="n" id="bola-n"></span></div></div></div>
-          <div class="rotulo" style="margin-top:8px">Anteriores</div>
+          <div class="bola-grande" id="bola-grande"><div class="miolo"><span class="l" id="bola-l"></span><span class="n" id="bola-n"></span></div></div>
+          <div class="rotulo">Anteriores</div>
           <div class="anteriores" id="anteriores"></div>
           <div class="ganhadores" id="ganhadores" hidden>
             <div class="rotulo" style="text-align:center">Ganhadores</div>
@@ -165,8 +197,15 @@
       </div>
 
       <div class="caixa quadro">
-        <h3 class="rotulo">Bolas sorteadas <span id="qtd">0</span>/75</h3>
-        <div class="grade" id="grade"></div>
+        <div id="vista-jogadores" hidden>
+          <h3 class="rotulo">Jogadores na sala: <span id="qtd-jog">0</span></h3>
+          <div class="nomes" id="nomes"></div>
+          <div class="aguardando" id="aguardando">Aguardando jogadores...<br>Aponte a câmera para o QR code 📱</div>
+        </div>
+        <div id="vista-grade">
+          <h3 class="rotulo">Bolas sorteadas <span id="qtd">0</span>/75</h3>
+          <div class="grade" id="grade"></div>
+        </div>
       </div>
     </main>
 
@@ -275,6 +314,10 @@
         celulas[n].className = 'num' + (set.has(n) ? ' saiu cor-' + Bingo.letraDe(n) : '') + (n === ultima ? ' ultima' : '');
       }
       $('qtd').textContent = sorteadas.length;
+      // Antes da primeira bola, o painel da direita mostra quem já entrou
+      const antesDoJogo = sorteadas.length === 0 && Sync.ativo;
+      $('vista-jogadores').hidden = !antesDoJogo;
+      $('vista-grade').hidden = antesDoJogo;
 
       const verQr = mostrarQr || !ultima;
       $('vista-qr').hidden = !verQr;
@@ -319,10 +362,13 @@
     }
 
     let W = 0, H = 0, R = 0, CX = 0, CY = 0, dpr = 1;
+    // O globo ocupa o maior tamanho que couber na sua área (largura e altura)
     function dimensionar() {
       dpr = window.devicePixelRatio || 1;
-      W = canvas.clientWidth;
-      H = W * 1.12;
+      const area = canvas.parentElement;
+      W = Math.max(120, Math.floor(Math.min(area.clientWidth, area.clientHeight / 1.12)));
+      H = Math.floor(W * 1.12);
+      canvas.style.width = W + 'px';
       canvas.style.height = H + 'px';
       canvas.width = W * dpr; canvas.height = H * dpr;
       R = W * 0.34; CX = W * 0.52; CY = R + W * 0.05;
@@ -537,6 +583,30 @@
       const el = $('jogadores');
       if (!Sync.ativo) { el.textContent = '⚠ modo offline'; el.classList.add('offline'); return; }
       el.textContent = '👥 ' + qtd + (qtd === 1 ? ' jogador' : ' jogadores');
+      renderNomes();
+    }
+
+    // Lista de nomes na sala: cada novo jogador aparece com destaque
+    const nomesMostrados = new Map();   // id -> elemento
+    function renderNomes() {
+      const lista = Object.entries(jogadores).sort((a, b) => (a[1].entrou || 0) - (b[1].entrou || 0));
+      const qtd = lista.length;
+      $('qtd-jog').textContent = qtd;
+      $('aguardando').hidden = qtd > 0;
+      const box = $('nomes');
+      box.style.setProperty('--fs', qtd <= 10 ? '3.4vh' : qtd <= 24 ? '2.7vh' : qtd <= 45 ? '2.2vh' : qtd <= 70 ? '1.8vh' : '1.5vh');
+      const ids = new Set(lista.map(([id]) => id));
+      for (const [id, el] of nomesMostrados) if (!ids.has(id)) { el.remove(); nomesMostrados.delete(id); }
+      for (const [id, j] of lista) {
+        let chip = nomesMostrados.get(id);
+        if (!chip) {
+          chip = document.createElement('div');
+          chip.className = 'chip' + (jogadoresOk ? ' novo' : '');
+          box.appendChild(chip);
+          nomesMostrados.set(id, chip);
+        }
+        chip.textContent = j.nome || 'Sem nome';
+      }
     }
 
     function renderGanhadores() {
@@ -721,7 +791,7 @@
     document.querySelectorAll('footer button').forEach(b => b.addEventListener('keyup', e => { if (e.code === 'Space') { e.preventDefault(); } }));
     document.querySelectorAll('footer button').forEach(b => b.addEventListener('click', () => b.blur()));
 
-    window.addEventListener('resize', dimensionar);
+    new ResizeObserver(dimensionar).observe(canvas.parentElement);
     dimensionar();
     montarBolas();
     render(false);
