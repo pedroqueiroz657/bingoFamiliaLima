@@ -43,6 +43,12 @@
     #tela-nome h1 { font-size: 2rem; }
     #tela-nome input { width: 100%; font-size: 1.4rem; text-align: center; margin: 10px 0 14px; }
     #tela-nome button { width: 100%; font-size: 1.3rem; }
+    #tela-removido { position: fixed; inset: 0; z-index: 38; display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: rgba(20, 5, 45, .94); text-align: center; }
+    #tela-removido .caixa-removido { max-width: 360px; }
+    #tela-removido h1 { font-size: 3rem; margin: 0; }
+    #tela-removido p { color: #d9c8f5; }
+    #tela-removido button { width: 100%; font-size: 1.3rem; margin-top: 10px; }
 
     /* Avisos */
     #toast { position: fixed; left: 50%; top: 12px; transform: translate(-50%, -150%); z-index: 30; transition: transform .35s;
@@ -102,6 +108,15 @@
       <input id="nome" maxlength="24" autocomplete="name" required placeholder="Seu nome">
       <button class="btn-primario" type="submit">Pegar minha cartela</button>
     </form>
+  </div>
+
+  <div id="tela-removido" hidden>
+    <div class="caixa-removido">
+      <h1>🎱</h1>
+      <h2>A lista de jogadores foi zerada</h2>
+      <p>Toque no botão para entrar de novo no jogo. Sua cartela continua a mesma.</p>
+      <button class="btn-primario" id="reentrar">Entrar de novo</button>
+    </div>
   </div>
 
   <div id="toast"></div>
@@ -260,11 +275,18 @@
       };
       $('trocar-nome').onclick = pedirNome;
 
+      // removido = o telão zerou a lista; não volta sozinho, só quando o jogador tocar em "Entrar de novo"
+      let registrado = false, removido = false;
       function registrar() {
-        if (!online || !nome) return;
+        if (!online || !nome || removido) return;
         const ref = Sync.ref(codigo, 'jogadores/' + idCartela);
         ref.update({ nome, entrou: firebase.database.ServerValue.TIMESTAMP });
       }
+      $('reentrar').onclick = () => {
+        removido = false;
+        $('tela-removido').hidden = true;
+        registrar();
+      };
 
       $('limpar').onclick = () => {
         if (!confirm('Limpar todas as marcações desta cartela?')) return;
@@ -277,6 +299,14 @@
           $('status').classList.toggle('on', ok);
           $('status-txt').textContent = ok ? 'conectado' : 'reconectando...';
           if (ok) registrar();
+        });
+        Sync.ref(codigo, 'jogadores/' + idCartela).on('value', s => {
+          if (s.val()) { registrado = true; return; }
+          if (registrado) {
+            registrado = false; removido = true;
+            $('tela-nome').hidden = true;
+            $('tela-removido').hidden = false;
+          }
         });
         Sync.ref(codigo, 'sorteadas').on('value', s => {
           sorteadas = Sync.lista(s.val());

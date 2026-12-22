@@ -223,6 +223,7 @@
       <div class="espaco"></div>
       <button id="tela-cheia">⛶ Tela cheia</button>
       <button id="desfazer" class="perigo">↩ Desfazer</button>
+      <button id="zerar-jogadores" class="perigo">🗑 Zerar jogadores</button>
       <button id="reiniciar" class="perigo">↻ Nova rodada</button>
     </footer>
   </div>
@@ -662,6 +663,7 @@
 
     function iniciarSync() {
       renderJogadores();
+      $('zerar-jogadores').hidden = !Sync.ativo;
       if (!Sync.ativo) return;
       Sync.ref(codigo, 'sorteadas').once('value').then(s => {
         sorteadas = Sync.lista(s.val());
@@ -773,6 +775,18 @@
       naBandeja = sorteadas[sorteadas.length - 1] || null;
       render(false);
     };
+    // Remove todos da lista; quem ainda estiver com a cartela aberta pode tocar para entrar de novo
+    $('zerar-jogadores').onclick = () => {
+      if (!Sync.ativo) return;
+      const qtd = Object.keys(jogadores).length;
+      if (!qtd) { alert('A lista de jogadores já está vazia.'); return; }
+      let msg = `Zerar a lista de jogadores? ${qtd} ${qtd === 1 ? 'jogador será removido' : 'jogadores serão removidos'}.\n\n` +
+        'Quem ainda estiver com a cartela aberta verá um botão para entrar de novo.';
+      if (sorteadas.length) msg += '\n\n⚠ O jogo já começou: jogadores removidos deixam de ser conferidos até entrarem de novo.';
+      if (!confirm(msg)) return;
+      Sync.ref(codigo, 'jogadores').set(null);
+    };
+
     $('reiniciar').onclick = () => {
       if (!confirm('Começar uma nova rodada? Todas as bolas e os ganhadores serão zerados (os jogadores continuam com as mesmas cartelas).')) return;
       pararAuto();
