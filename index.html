@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bingo Família Lima</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .hero { text-align: center; padding: 40px 0 24px; }
+    .hero h1 { font-size: clamp(2rem, 8vw, 3.5rem); }
+    .letras { display: flex; justify-content: center; gap: 8px; margin-bottom: 16px; }
+    .letras span { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center;
+      font-weight: 900; font-size: 1.6rem; color: #111; }
+    .cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 16px; }
+    .cards .painel p { min-height: 3em; }
+    #codigo { font-size: 1.4rem; letter-spacing: .15em; width: 10ch; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div class="letras">
+        <span class="cor-B">B</span><span class="cor-I">I</span><span class="cor-N">N</span><span class="cor-G">G</span><span class="cor-O">O</span>
+      </div>
+      <h1>Bingo Família Lima</h1>
+      <p class="suave">Escolha o código do jogo. Todas as cartelas e o sorteio usam esse código.</p>
+      <div class="linha" style="justify-content:center">
+        <input id="codigo" maxlength="12" aria-label="Código do jogo">
+        <button id="novo">Gerar novo código</button>
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="painel">
+        <h2>🎱 Sorteio</h2>
+        <p class="suave">Tela de quem sorteia as bolas. Ideal em um notebook ligado à TV.</p>
+        <a class="btn btn-primario" id="lnk-sorteio" href="sorteio.html">Abrir sorteio</a>
+      </div>
+      <div class="painel">
+        <h2>📱 QR code do jogo</h2>
+        <p class="suave">Um único QR code: cada pessoa que escanear recebe uma cartela diferente. Sem limite de jogadores.</p>
+        <a class="btn btn-primario" id="lnk-cartelas" href="cartelas.html">Mostrar QR code</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/bingo.js"></script>
+  <script>
+    const input = document.getElementById('codigo');
+    let codigo = null;
+    try { codigo = localStorage.getItem('bingo.codigo'); } catch (e) {}
+    if (!codigo) codigo = Bingo.gerarCodigoJogo();
+
+    function salvar(c) {
+      codigo = Bingo.normalizarCodigo(c);
+      input.value = codigo;
+      try { localStorage.setItem('bingo.codigo', codigo); } catch (e) {}
+      document.getElementById('lnk-sorteio').href = 'sorteio.html?j=' + codigo;
+      document.getElementById('lnk-cartelas').href = 'cartelas.html?j=' + codigo;
+    }
+    salvar(codigo);
+    input.addEventListener('input', () => salvar(input.value));
+    document.getElementById('novo').onclick = () => {
+      if (confirm('Gerar um novo código? As cartelas do código atual deixam de valer para o novo jogo.')) {
+        salvar(Bingo.gerarCodigoJogo());
+      }
+    };
+  </script>
+</body>
+</html>

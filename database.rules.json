@@ -1,0 +1,17 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "jogos": {
+      "$codigo": {
+        ".read": true,
+        ".write": true,
+        "jogadores": {
+          "$id": {
+            "nome": { ".validate": "newData.isString() && newData.val().length <= 30" }
+          }
+        }
+      }
+    }
+  }
+}

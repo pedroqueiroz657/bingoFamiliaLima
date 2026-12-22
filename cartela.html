@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#2a0f55">
+  <title>Minha cartela – Bingo Família Lima</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body { background: radial-gradient(ellipse at 50% 0%, #7a3cc0 0%, #5b2a9a 35%, #2a0f55 100%) fixed; padding-bottom: 24px; }
+    .container { max-width: 480px; }
+    .topo { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 4px 0 12px; }
+    .topo .ola { font-size: 1.25rem; font-weight: 800; }
+    .topo .ola small { display: block; font-weight: 600; font-size: .85rem; color: #d9c8f5; }
+    .topo .id { text-align: right; font-size: .8rem; color: #d9c8f5; }
+    .topo .id b { display: block; font-size: 1.3rem; color: var(--destaque); letter-spacing: .12em; }
+    .status { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #888; margin-right: 4px; }
+    .status.on { background: var(--ok); }
+
+    .ultima { display: flex; align-items: center; gap: 12px; background: rgba(25,8,55,.55); border-radius: 14px; padding: 10px 14px; margin-bottom: 12px; }
+    .ultima .bola { width: 58px; height: 58px; border-radius: 50%; background: #fff; display: grid; place-items: center;
+      font-weight: 900; font-size: 1.35rem; color: #1a1a1a; box-shadow: inset 0 0 0 8px var(--cor, #888); flex: none; }
+    .ultima .bola.entra { animation: entra .5s cubic-bezier(.2,1.5,.4,1); }
+    @keyframes entra { from { transform: scale(.2); } to { transform: none; } }
+    .ultima .txt { font-size: .95rem; color: #d9c8f5; }
+    .ultima .txt b { color: #fff; font-size: 1.1rem; }
+
+    .cartela .cel.premiada { background: #fff3c4; }
+    .cartela .cab.cor-N { color: #111; }
+    .modo-auto .cartela .cel { cursor: default; }
+
+    .meus { margin-top: 16px; background: rgba(25,8,55,.55); border-radius: 14px; padding: 12px 14px; }
+    .meus h3 { margin: 0 0 6px; font-size: 1rem; color: #d9c8f5; letter-spacing: .15em; text-transform: uppercase; }
+    .meus ul { margin: 0; padding-left: 20px; }
+    .meus li { font-weight: 700; margin: 3px 0; }
+    .rodape { display: flex; justify-content: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+    .rodape button { font-size: .9rem; padding: 8px 12px; background: rgba(255,255,255,.12); }
+
+    /* Pedir nome */
+    #tela-nome { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: radial-gradient(ellipse at 50% 0%, #7a3cc0 0%, #2a0f55 100%); }
+    #tela-nome form { width: 100%; max-width: 380px; text-align: center; }
+    #tela-nome h1 { font-size: 2rem; }
+    #tela-nome input { width: 100%; font-size: 1.4rem; text-align: center; margin: 10px 0 14px; }
+    #tela-nome button { width: 100%; font-size: 1.3rem; }
+
+    /* Avisos */
+    #toast { position: fixed; left: 50%; top: 12px; transform: translate(-50%, -150%); z-index: 30; transition: transform .35s;
+      background: #fff; color: #2a0f55; font-weight: 800; padding: 12px 18px; border-radius: 14px; max-width: 92vw;
+      box-shadow: 0 10px 30px rgba(0,0,0,.4); text-align: center; }
+    #toast.visivel { transform: translate(-50%, 0); }
+    #festa { position: fixed; inset: 0; z-index: 35; display: none; align-items: center; justify-content: center; text-align: center;
+      background: radial-gradient(circle, rgba(90,30,160,.95), rgba(20,5,45,.97)); overflow: hidden; padding: 20px; }
+    #festa.aberto { display: flex; }
+    #festa .grito { font-size: 4.5rem; font-weight: 900; color: var(--destaque); text-shadow: 0 5px 0 #b8860b; line-height: 1; }
+    #festa .nome { font-size: 2.4rem; font-weight: 900; margin: 14px 0 10px; word-break: break-word; }
+    #festa .premio { display: inline-block; background: #fff; color: #2a0f55; font-weight: 800; font-size: 1.5rem; border-radius: 999px; padding: 8px 24px; }
+    #festa p { color: #d9c8f5; margin-top: 22px; }
+    .confete { position: absolute; top: -20px; width: 10px; height: 15px; border-radius: 3px; animation: cai linear forwards; }
+    @keyframes cai { to { transform: translateY(110vh) rotate(720deg); } }
+    .fim { text-align: center; font-size: 1.3rem; font-weight: 800; color: var(--destaque); margin: 10px 0; }
+    #erro { text-align: center; margin-top: 30vh; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="conteudo" hidden>
+      <div class="topo">
+        <div class="ola"><span id="ola"></span><small><span class="status" id="status"></span><span id="status-txt"></span></small></div>
+        <div class="id">Sua cartela<b id="id-cartela"></b></div>
+      </div>
+
+      <div class="ultima" id="ultima" hidden>
+        <div class="bola" id="ultima-bola"></div>
+        <div class="txt">Última bola<br><b id="ultima-txt"></b></div>
+      </div>
+      <div class="fim" id="fim" hidden>🎉 Fim de jogo!</div>
+
+      <div class="cartela" id="cartela"></div>
+
+      <div class="meus" id="meus" hidden>
+        <h3>Seus prêmios</h3>
+        <ul id="lista-meus"></ul>
+      </div>
+
+      <p class="suave" style="text-align:center;color:#d9c8f5" id="dica"></p>
+      <div class="rodape">
+        <button id="trocar-nome">Trocar nome</button>
+        <button id="limpar" hidden>Limpar marcações</button>
+      </div>
+    </div>
+    <div id="erro" hidden>
+      <h2>Link inválido</h2>
+      <p class="suave">Escaneie novamente o QR code do jogo.</p>
+    </div>
+  </div>
+
+  <div id="tela-nome" hidden>
+    <form id="form-nome">
+      <h1>🎱 Bingo da Família Lima</h1>
+      <p>Qual é o seu nome?<br><small class="suave" style="color:#d9c8f5">Ele aparece no telão se você ganhar!</small></p>
+      <input id="nome" maxlength="24" autocomplete="name" required placeholder="Seu nome">
+      <button class="btn-primario" type="submit">Pegar minha cartela</button>
+    </form>
+  </div>
+
+  <div id="toast"></div>
+  <div id="festa">
+    <div>
+      <div class="grito">BINGO!</div>
+      <div class="nome" id="festa-nome"></div>
+      <div class="premio" id="festa-premio"></div>
+      <p>Seu nome está no telão! Toque para fechar</p>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/sync.js"></script>
+  <script src="js/bingo.js"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+    const ls = {
+      get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+      set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
+    };
+    const codigo = Bingo.normalizarCodigo(new URLSearchParams(location.search).get('j'));
+
+    if (!codigo) {
+      $('erro').hidden = false;
+    } else {
+      iniciar();
+    }
+
+    function iniciar() {
+      // Cada aparelho recebe uma cartela própria, guardada nele para este jogo
+      const chaveId = 'bingo.minhaCartela.' + codigo;
+      let idCartela = ls.get(chaveId);
+      if (!idCartela) { idCartela = Bingo.gerarIdCartela(); ls.set(chaveId, idCartela); }
+      const cartela = Bingo.gerarCartela(codigo, idCartela);
+      let nome = ls.get('bingo.nome') || '';
+
+      const online = Sync.ativo;
+      let sorteadas = [];
+      let marcadas = new Set();      // usado só no modo offline (marcação manual)
+      const chaveMarcas = 'bingo.marcas.' + codigo + '.' + idCartela;
+      if (!online) { try { marcadas = new Set(JSON.parse(ls.get(chaveMarcas) || '[]')); } catch (e) {} }
+
+      $('conteudo').hidden = false;
+      $('id-cartela').textContent = idCartela;
+      document.body.classList.toggle('modo-auto', online);
+      $('dica').textContent = online ? 'As bolas são marcadas sozinhas. Fique de olho no telão!'
+                                     : 'Toque nos números conforme forem cantados.';
+      $('limpar').hidden = online;
+
+      // ----- Cartela -----
+      const el = $('cartela');
+      const celulas = [];
+      Bingo.LETRAS.forEach(l => { const d = document.createElement('div'); d.className = 'cab cor-' + l; d.textContent = l; el.appendChild(d); });
+      for (let l = 0; l < 5; l++) {
+        celulas[l] = [];
+        for (let c = 0; c < 5; c++) {
+          const n = cartela[c][l];
+          const d = document.createElement('div');
+          d.className = 'cel' + (n === 0 ? ' livre' : '');
+          d.textContent = n === 0 ? '★ LIVRE' : n;
+          if (n && !online) d.onclick = () => {
+            if (marcadas.has(n)) marcadas.delete(n); else marcadas.add(n);
+            if (navigator.vibrate) navigator.vibrate(25);
+            ls.set(chaveMarcas, JSON.stringify([...marcadas]));
+            renderCartela();
+          };
+          celulas[l][c] = d;
+          el.appendChild(d);
+        }
+      }
+
+      function renderCartela() {
+        const base = online ? sorteadas : [...marcadas];
+        const r = Bingo.conferir(cartela, base);
+        for (let l = 0; l < 5; l++) for (let c = 0; c < 5; c++) {
+          const d = celulas[l][c];
+          const premiada = r.linhas.includes(l + 1) || r.colunas.includes(Bingo.LETRAS[c]) || r.cheia;
+          d.classList.toggle('marcada', cartela[c][l] !== 0 && r.marcado(c, l));
+          d.classList.toggle('premiada', premiada && cartela[c][l] !== 0);
+        }
+        if (!online) {
+          const ps = Bingo.premios(cartela, base);
+          renderMeus(ps.map(p => ({ ...p, bola: null })));
+        }
+      }
+
+      function renderMeus(lista) {
+        $('meus').hidden = !lista.length;
+        const ul = $('lista-meus');
+        ul.innerHTML = '';
+        lista.forEach(p => {
+          const li = document.createElement('li');
+          li.textContent = '🏆 ' + Bingo.rotuloPremio(p) + (p.bola ? ' (bola ' + p.bola + ')' : '');
+          ul.appendChild(li);
+        });
+      }
+
+      function renderUltima() {
+        const n = sorteadas[sorteadas.length - 1];
+        $('ultima').hidden = !n;
+        $('fim').hidden = sorteadas.length < 75;
+        if (!n) return;
+        const b = $('ultima-bola');
+        const mudou = b.textContent !== String(n);
+        b.textContent = n;
+        b.style.setProperty('--cor', getComputedStyle(document.documentElement).getPropertyValue('--' + Bingo.letraDe(n)));
+        $('ultima-txt').textContent = Bingo.letraDe(n) + ' ' + n + ' · ' + sorteadas.length + ' de 75';
+        if (mudou) { b.classList.remove('entra'); void b.offsetWidth; b.classList.add('entra'); }
+      }
+
+      // ----- Avisos -----
+      let timerToast = null;
+      function toast(texto) {
+        $('toast').textContent = texto;
+        $('toast').classList.add('visivel');
+        clearTimeout(timerToast);
+        timerToast = setTimeout(() => $('toast').classList.remove('visivel'), 4500);
+      }
+      function festa(p) {
+        $('festa-nome').textContent = nome;
+        $('festa-premio').textContent = Bingo.rotuloPremio(p);
+        $('festa').classList.add('aberto');
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 400]);
+        const cs = ['#3d8bff', '#ff5c8a', '#ffd43b', '#3ddc84', '#ff9f3d', '#fff'];
+        for (let i = 0; i < 60; i++) {
+          const d = document.createElement('div');
+          d.className = 'confete';
+          d.style.left = Math.random() * 100 + 'vw';
+          d.style.background = cs[i % cs.length];
+          d.style.animationDuration = (2.5 + Math.random() * 3) + 's';
+          d.style.animationDelay = Math.random() * 1.2 + 's';
+          $('festa').appendChild(d);
+          setTimeout(() => d.remove(), 7000);
+        }
+      }
+      $('festa').onclick = () => $('festa').classList.remove('aberto');
+
+      // ----- Nome -----
+      function pedirNome() {
+        $('nome').value = nome;
+        $('tela-nome').hidden = false;
+        setTimeout(() => $('nome').focus(), 50);
+      }
+      $('form-nome').onsubmit = e => {
+        e.preventDefault();
+        const v = $('nome').value.trim().replace(/\s+/g, ' ').slice(0, 24);
+        if (!v) return;
+        nome = v;
+        ls.set('bingo.nome', nome);
+        $('tela-nome').hidden = true;
+        $('ola').textContent = 'Olá, ' + nome + '!';
+        registrar();
+      };
+      $('trocar-nome').onclick = pedirNome;
+
+      function registrar() {
+        if (!online || !nome) return;
+        const ref = Sync.ref(codigo, 'jogadores/' + idCartela);
+        ref.update({ nome, entrou: firebase.database.ServerValue.TIMESTAMP });
+      }
+
+      $('limpar').onclick = () => {
+        if (!confirm('Limpar todas as marcações desta cartela?')) return;
+        marcadas.clear(); ls.set(chaveMarcas, '[]'); renderCartela();
+      };
+
+      // ----- Tempo real -----
+      if (online) {
+        Sync.aoConectar(ok => {
+          $('status').classList.toggle('on', ok);
+          $('status-txt').textContent = ok ? 'conectado' : 'reconectando...';
+          if (ok) registrar();
+        });
+        Sync.ref(codigo, 'sorteadas').on('value', s => {
+          sorteadas = Sync.lista(s.val());
+          renderCartela(); renderUltima();
+        });
+        let conhecidos = null;
+        Sync.ref(codigo, 'premios').on('value', s => {
+          const v = s.val() || {};
+          const lista = Object.entries(v).sort((a, b) => a[1].ordem - b[1].ordem);
+          if (conhecidos) {
+            for (const [k, p] of lista) {
+              if (conhecidos.has(k)) continue;
+              if (p.id === idCartela) festa(p);
+              else toast('🎉 ' + p.nome + ' fez ' + Bingo.rotuloPremio(p) + '!');
+            }
+          }
+          conhecidos = new Set(Object.keys(v));
+          renderMeus(lista.map(([, p]) => p).filter(p => p.id === idCartela));
+        });
+      } else {
+        $('status-txt').textContent = 'modo offline';
+      }
+
+      renderCartela();
+      if (nome) { $('ola').textContent = 'Olá, ' + nome + '!'; registrar(); }
+      else if (online) pedirNome();
+      else $('ola').textContent = 'Boa sorte!';
+
+      // Mantém a tela do celular acesa durante o jogo (quando suportado)
+      async function manterAcesa() { try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (e) {} }
+      manterAcesa();
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) manterAcesa(); });
+    }
+  </script>
+</body>
+</html>
