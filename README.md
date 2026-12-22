@@ -19,7 +19,7 @@ Bingo que roda no GitHub Pages, com anúncios de ganhadores em tempo real via Fi
 | `index.html` | Organizador | Define o **código do jogo** e leva às outras telas |
 | `sorteio.html` | Telão | Globo animado, painel de bolas, QR code, anúncios de ganhadores e conferência manual |
 | `cartelas.html` | Organizador | Mostra o **QR code único** do jogo em tela cheia |
-| `cartela.html` | Jogador | Abre pelo QR code, pede o nome e mostra a cartela marcada automaticamente |
+| `cartela.html` | Jogador | Abre pelo QR code, pede o nome e mostra a cartela; os números sorteados ficam com borda dourada e o jogador marca tocando |
 
 ## Configurar o Firebase (uma vez só, ~5 minutos)
 

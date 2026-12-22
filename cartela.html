@@ -27,7 +27,10 @@
 
     .cartela .cel.premiada { background: #fff3c4; }
     .cartela .cab.cor-N { color: #111; }
-    .modo-auto .cartela .cel { cursor: default; }
+    /* Número já sorteado: borda dourada (o jogador marca tocando) */
+    .cartela .cel.saiu { box-shadow: inset 0 0 0 5px #f5b301, 0 0 14px rgba(255, 196, 0, .85); }
+    .cartela .cel.saiu:not(.marcada) { animation: brilho 1.6s ease-in-out infinite; }
+    @keyframes brilho { 50% { box-shadow: inset 0 0 0 5px #ffd84d, 0 0 22px rgba(255, 215, 60, 1); } }
 
     .meus { margin-top: 16px; background: rgba(25,8,55,.55); border-radius: 14px; padding: 12px 14px; }
     .meus h3 { margin: 0 0 6px; font-size: 1rem; color: #d9c8f5; letter-spacing: .15em; text-transform: uppercase; }
@@ -92,7 +95,7 @@
       <p class="suave" style="text-align:center;color:#d9c8f5" id="dica"></p>
       <div class="rodape">
         <button id="trocar-nome">Trocar nome</button>
-        <button id="limpar" hidden>Limpar marcações</button>
+        <button id="limpar">Limpar marcações</button>
       </div>
     </div>
     <div id="erro" hidden>
@@ -158,16 +161,14 @@
 
       const online = Sync.ativo;
       let sorteadas = [];
-      let marcadas = new Set();      // usado só no modo offline (marcação manual)
+      let marcadas = new Set();      // marcação manual feita pelo próprio jogador
       const chaveMarcas = 'bingo.marcas.' + codigo + '.' + idCartela;
-      if (!online) { try { marcadas = new Set(JSON.parse(ls.get(chaveMarcas) || '[]')); } catch (e) {} }
+      try { marcadas = new Set(JSON.parse(ls.get(chaveMarcas) || '[]')); } catch (e) {}
 
       $('conteudo').hidden = false;
       $('id-cartela').textContent = idCartela;
-      document.body.classList.toggle('modo-auto', online);
-      $('dica').textContent = online ? 'As bolas são marcadas sozinhas. Fique de olho no telão!'
+      $('dica').textContent = online ? 'Os números sorteados ficam com borda dourada. Toque neles para marcar!'
                                      : 'Toque nos números conforme forem cantados.';
-      $('limpar').hidden = online;
 
       // ----- Cartela -----
       const el = $('cartela');
@@ -180,7 +181,7 @@
           const d = document.createElement('div');
           d.className = 'cel' + (n === 0 ? ' livre' : '');
           d.textContent = n === 0 ? '★ LIVRE' : n;
-          if (n && !online) d.onclick = () => {
+          if (n) d.onclick = () => {
             if (marcadas.has(n)) marcadas.delete(n); else marcadas.add(n);
             if (navigator.vibrate) navigator.vibrate(25);
             ls.set(chaveMarcas, JSON.stringify([...marcadas]));
@@ -192,13 +193,16 @@
       }
 
       function renderCartela() {
+        // Prêmios: online valem as bolas sorteadas (o telão confere); offline, as marcações
         const base = online ? sorteadas : [...marcadas];
         const r = Bingo.conferir(cartela, base);
+        const saiu = new Set(sorteadas);
         for (let l = 0; l < 5; l++) for (let c = 0; c < 5; c++) {
-          const d = celulas[l][c];
+          const d = celulas[l][c], n = cartela[c][l];
           const premiada = r.linhas.includes(l + 1) || r.colunas.includes(Bingo.LETRAS[c]) || r.cheia;
-          d.classList.toggle('marcada', cartela[c][l] !== 0 && r.marcado(c, l));
-          d.classList.toggle('premiada', premiada && cartela[c][l] !== 0);
+          d.classList.toggle('marcada', n !== 0 && marcadas.has(n));
+          d.classList.toggle('saiu', n !== 0 && saiu.has(n));
+          d.classList.toggle('premiada', premiada && n !== 0);
         }
         if (!online) {
           const ps = Bingo.premios(cartela, base);
@@ -310,6 +314,8 @@
         });
         Sync.ref(codigo, 'sorteadas').on('value', s => {
           sorteadas = Sync.lista(s.val());
+          // Nenhuma bola sorteada (rodada nova): limpa marcações da rodada anterior
+          if (!sorteadas.length && marcadas.size) { marcadas.clear(); ls.set(chaveMarcas, '[]'); }
           renderCartela(); renderUltima();
         });
         let conhecidos = null;
