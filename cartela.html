@@ -55,6 +55,23 @@
     #tela-removido p { color: #d9c8f5; }
     #tela-removido button { width: 100%; font-size: 1.3rem; margin-top: 10px; }
 
+    /* Elfo que lembra de marcar a última bola; não recebe toques para não atrapalhar a cartela */
+    #elfo { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; display: flex; justify-content: center; align-items: flex-end;
+      pointer-events: none; transform: translateY(110%); visibility: hidden; transition: transform .45s cubic-bezier(.2,1.4,.4,1), visibility .45s; }
+    #elfo.visivel { transform: none; visibility: visible; }
+    body.com-elfo { padding-bottom: 150px; }
+    #elfo svg { width: 108px; height: 135px; flex: none; overflow: visible; animation: elfo-pula .5s ease-in-out infinite alternate; }
+    #elfo .cabeca { transform-origin: 0 46px; animation: elfo-cabeca .8s ease-in-out infinite alternate; }
+    #elfo .aceno { transform-origin: 12px 53px; animation: elfo-aceno .3s ease-in-out infinite alternate; }
+    #elfo .balao { position: relative; background: #fff; color: #2a0f55; font-weight: 800; font-size: 1.1rem; line-height: 1.25; border-radius: 16px;
+      padding: 10px 14px; margin: 0 8px 54px 20px; max-width: 210px; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+    #elfo .balao::before { content: ""; position: absolute; left: -10px; bottom: 14px; border: 8px solid transparent; border-right-color: #fff; border-left: 0; border-right-width: 11px; }
+    #elfo .balao b { color: #c4161e; font-size: 1.4rem; }
+    @media (max-height: 740px) { #elfo svg { width: 72px; height: 90px; } #elfo .balao { margin-bottom: 10px; font-size: 1rem; } }
+    @keyframes elfo-pula { from { transform: translateY(12px); } to { transform: translateY(4px); } }
+    @keyframes elfo-cabeca { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+    @keyframes elfo-aceno { from { transform: rotate(-14deg); } to { transform: rotate(12deg); } }
+
     /* Avisos */
     #toast { position: fixed; left: 50%; top: 12px; transform: translate(-50%, -150%); z-index: 30; transition: transform .35s;
       background: #fff; color: #2a0f55; font-weight: 800; padding: 12px 18px; border-radius: 14px; max-width: 92vw;
@@ -122,6 +139,26 @@
       <p>Toque no botão para entrar de novo no jogo. Sua cartela continua a mesma.</p>
       <button class="btn-primario" id="reentrar">Entrar de novo</button>
     </div>
+  </div>
+
+  <div id="elfo" role="status">
+    <svg viewBox="-36 -14 72 90" aria-hidden="true">
+      <defs><clipPath id="elfo-rosto"><ellipse cx="0" cy="32" rx="16.5" ry="18"/></clipPath></defs>
+      <path d="M-12 53Q-30 60-24 72" fill="none" stroke="#1f8a3b" stroke-width="7" stroke-linecap="round"/><circle cx="-23" cy="74" r="4.5" fill="#e0a883"/>
+      <g class="aceno"><path d="M12 53Q32 48 30 14" fill="none" stroke="#1f8a3b" stroke-width="7" stroke-linecap="round"/><circle cx="30" cy="9" r="4.5" fill="#e0a883"/></g>
+      <path d="M-13 47H13L18 90H-18Z" fill="#2fae52"/>
+      <path d="M-15 68H15L16 73H-16Z" fill="#5a2d12"/><rect x="-4" y="66.5" width="8" height="8" rx="1" fill="none" stroke="#f5c518" stroke-width="2"/>
+      <path d="M-15 48L-9 59L-4 52L0 60L4 52L9 59L15 48Z" fill="#e0242c"/>
+      <g class="cabeca">
+        <path d="M-14 26L-30 19Q-28 36-14 39ZM14 26L30 19Q28 36 14 39Z" fill="#e0a883" stroke="#b97f5c"/>
+        <image href="img/rosto-elfo.jpg" x="-30" y="-5" width="60" height="60" clip-path="url(#elfo-rosto)"/>
+        <g transform="translate(0 -3)">
+          <path d="M-17 19Q-12-6 10-5Q24-4 29 9Q20 4 14 7Q17 12 17 19Q0 11-17 19Z" fill="#2fae52"/>
+          <path d="M-17 19Q0 10 17 19" fill="none" stroke="#e0242c" stroke-width="5" stroke-linecap="round"/><circle cx="29" cy="11" r="3.5" fill="#f5c518"/>
+        </g>
+      </g>
+    </svg>
+    <div class="balao">Ei! Marca o número <b id="elfo-num"></b>, vai lá!</div>
   </div>
 
   <div id="toast"></div>
@@ -213,10 +250,20 @@
           d.classList.toggle('saiu', n !== 0 && saiu.has(n));
           d.classList.toggle('premiada', premiada && n !== 0);
         }
+        renderElfo();
         if (!online) {
           const ps = Bingo.premios(cartela, base);
           renderMeus(ps.map(p => ({ ...p, bola: null })));
         }
+      }
+
+      // O elfo aparece enquanto a última bola estiver na cartela sem ser marcada
+      function renderElfo() {
+        const n = sorteadas[sorteadas.length - 1];
+        const avisar = !!n && cartela.some(col => col.includes(n)) && !marcadas.has(n);
+        if (avisar) $('elfo-num').textContent = n;
+        $('elfo').classList.toggle('visivel', avisar);
+        document.body.classList.toggle('com-elfo', avisar);
       }
 
       function renderMeus(lista) {
